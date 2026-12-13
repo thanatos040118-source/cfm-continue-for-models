@@ -1,0 +1,44 @@
+{
+  "id": "cfm-local",
+  "name": "Continue for Models",
+  "version": "0.5.0",
+  "description": "Opt-in local session binding for the CFM panel.",
+  "activation": {
+    "onCapabilities": [
+      "hook"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "root",
+      "python",
+      "binding",
+      "agentId",
+      "sessionKey"
+    ],
+    "properties": {
+      "root": {
+        "type": "string",
+        "minLength": 1
+      },
+      "python": {
+        "type": "string",
+        "minLength": 1
+      },
+      "binding": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "agentId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sessionKey": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

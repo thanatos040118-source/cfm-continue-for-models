@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cfm-continue-for-models"
+version = "0.5.0"
+description = "Continue for Models (CFM) gives agents an opt-in persistence switch, evidence checks and resumable waits."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["agent-skills", "persistent-agents", "codex", "claude-code", "cfm"]
+
+[project.urls]
+Homepage = "https://github.com/thanatos040118-source/cfm-continue-for-models"
+Documentation = "https://github.com/thanatos040118-source/cfm-continue-for-models/blob/main/docs/hosts.md"
+Issues = "https://github.com/thanatos040118-source/cfm-continue-for-models/issues"
+
+[tool.setuptools]
+packages = ["verify_continue"]

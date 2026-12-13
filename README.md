@@ -1,0 +1,77 @@
+# Continue for Models (CFM)
+
+**一个 ∞ 开关，让 Agent 在任务没做完时继续工作，在有证据表明完成时停下。**
+
+[直接下载](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip) · [使用说明书](skills/cfm/references/panel.md) · [七种 Agent 接入指南](docs/hosts.md) · [English](README.en.md) · [MIT](LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark.png">
+  <img src="docs/images/switch.png" width="476" alt="CFM 的日常面板，项目和目标会话在上方，下方只有一个持续模式开关">
+</picture>
+
+比如你让 Agent 修复一个 CSV 导入器。它修好新表头，旧格式的回归测试却失败了。CFM 可以把失败记录交回同一任务，要求它继续修复，等旧格式和新格式都通过再收尾。重复提交相同的失败版本会被拦下。你可以随时暂停。
+
+CFM 借鉴 [Codex 持续模式](https://learn.chatgpt.com/docs/long-running-work)的交互和任务推进方式。它提供本机面板、可移植 Skill 和 Python SDK。面板独立运行，保留客户端的模型、推理强度、审批和订阅设置。界面截图使用本地示例项目和模拟会话。
+
+## 第一次使用
+
+1. 下载并完整解压[开关与 Skill 包](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip)。准备带 SQLite 的 Python 3.9+，建议使用仍受支持的版本。Windows 文件夹选择器需要 Tk。
+2. Windows 将项目文件夹拖到 `cfm/打开持续模式.cmd` 上，或双击启动器。其他系统在 `cfm` 目录运行 `python3 -I -B -X utf8 scripts/panel.py --root "/path/to/project"`。
+3. 点右上角「高级设置 → 接入 Agent」，按[接入指南](docs/hosts.md)加载所选客户端的配置。重开项目，回到目标对话发送一条普通消息。按活动时间选择对话，保存设置。
+4. **点亮 ∞，然后把任务发给该对话。** 看到「已返回设置」后，核对验收次数和实际结果。只选「仅本地检查器」时，需在高级设置中复制接入说明，与任务一起发送。
+
+建议先在项目副本中使用已有测试。关闭 ∞ 会保留进度，阻止后续 CFM 检查和续跑请求。正在运行的模型请求或外部进程需要在原客户端单独停止。退出面板不会改变开关。**暂停期间继续计时**，超过当前窗口后只能新建任务。
+
+## 哪些 Agent 可以用
+
+| 宿主 | 当前接入方式 |
+|---|---|
+| Codex、Claude Code、Antigravity | 项目级钩子。提供设置，收到新的失败或未完成进展后可请求继续 |
+| DeepSeek Harness（DSH） | 通过实验性 Codex 钩子桥接入，需手动加载 |
+| Hermes Agent、OpenClaw | 可选输入钩子或本机插件。任务由宿主自己的执行循环推进 |
+| Stably AI Orca | 跟随实际工作树中的 Codex 或 Claude Code 执行端 |
+
+七种宿主都提供 Skill 路线。**当前已验证本地脚本、开关和合成事件。** 真机加载、模型对指令的执行、费用和后台运行能力取决于目标客户端。详见[验证范围与复验方法](docs/validation.md)。
+
+## 什么时候继续，什么时候停
+
+- **继续**　检查失败且有可行的修复，阶段通过后仍有剩余目标，或完成了一项可核对的中间成果。对支持的停止事件，每份新证据最多请求一次续跑。
+- **暂停核对**　持续模式连续 6 次验收失败会暂停。若失败或手工进展已触发 3 次续跑，期间没有通过阶段验收，下一次同类请求会被拦下并暂停。重新开启需要用户确认，已用次数不清零。
+- **等待**　外部任务尚未完成时，先保留原操作，再等待事件或时间到达。CFM 的等待本身不请求模型。自动接续需要宿主仍在运行或有外部调用方。
+- **收尾**　最终验收通过、用户取消、达到上限或缺少权限。无自动测试的交付会显示「待人工确认」。遇到结果不明的外部操作，应先查证，避免重复提交。
+
+<details>
+<summary><strong>高级设置</strong>　持续、节省和自定义</summary>
+
+| 方式 | 验收上限 | 时间 |
+|---|---|---|
+| 持续模式 | 无预设次数 | 24 小时滚动窗口，每经过 12 小时可随有效活动刷新 |
+| 节省模式 | 2 次 | 共 5 分钟 |
+| 自定义 | 1 至 999 次 | 共 1 至 1440 分钟 |
+
+<img src="docs/images/advanced.png" width="440" alt="高级设置中的目标对话、执行方式和进度">
+
+</details>
+
+**验收次数不等于模型调用次数。** 持续执行可能增加用量。建议先设置平台侧上限。只信任自己审阅过的脚本和项目，保护本机路径与状态记录。参见[安全和隐私](SECURITY.md)。
+
+## 下载与开发
+
+| 文件 | 适合谁 |
+|---|---|
+| [cfm-skill-v0.5.0.zip](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip) | 先用开关，或安装通用 Skill |
+| [cfm-hosts-v0.5.0.zip](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-hosts-v0.5.0.zip) | 按客户端选择 A、B 两种 Skill，内附安装指南 |
+| [cfm-source-v0.5.0.zip](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-source-v0.5.0.zip) | 源码、SDK、演示、测试、说明与打包脚本 |
+| [SHA-256 校验值](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-v0.5.0-SHA256SUMS.txt) | 核对以上三个下载文件 |
+
+在源码根目录运行离线演示，无需账户和 API Key。
+
+```sh
+python -B -X utf8 -m examples.persistent
+```
+
+SDK 为 Codex、OpenAI Responses、Claude Messages、Gemini、DeepSeek 和兼容 Chat Completions 的接口提供请求或响应适配。开发者负责接入获授权的客户端。可自行填写模型 ID。
+
+[实现原理](docs/design.md) · [接入模型](docs/adapters.md) · [SDK](docs/persistent-sdk.md) · [版本变更](CHANGELOG.md) · [参与开发](CONTRIBUTING.md)
+
+独立开源项目，采用 [MIT 许可证](LICENSE)。允许商用、修改和再分发，请保留版权与许可声明。

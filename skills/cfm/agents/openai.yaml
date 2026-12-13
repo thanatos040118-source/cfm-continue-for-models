@@ -1,0 +1,6 @@
+interface:
+  display_name: "Continue for Models (CFM)"
+  short_description: "Control persistent work, waits and verified handoffs"
+  default_prompt: "Use $cfm to show the current task's status without changing it."
+policy:
+  allow_implicit_invocation: false

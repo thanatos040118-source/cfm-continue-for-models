@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>持续模式 · Continue for Models (CFM)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23007C68'/%3E%3Cpath d='M16 16C6 0 0 28 13 20L19 12C32 4 26 32 16 16' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="panel.css">
+<script defer src="panel.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 19V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM3 10h18"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13.6A9.1 9.1 0 0 1 10.4 3 9.1 9.1 0 1 0 21 13.6Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+<symbol id="i-loop" viewBox="0 0 32 24"><path d="M16 12C12 6.7 10.4 5.7 8 5.7A6.3 6.3 0 0 0 8 18.3C13.4 18.3 17.5 5.7 24 5.7A6.3 6.3 0 0 1 24 18.3C21.6 18.3 20 17.3 16 12Z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.7 2.6L16 9.4"/></symbol>
+<symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="m9.5 14.5 5-5M8 9l-2 2a5 5 0 0 0 7 7l2-2M9 8l2-2a5 5 0 0 1 7 7l-2 2"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></symbol>
+<symbol id="i-wake" viewBox="0 0 24 24"><path d="m7 5 11 7-11 7Z"/></symbol>
+</svg>
+<main>
+  <article class="sheet" id="sheet">
+    <header>
+      <div class="location"><svg><use href="#i-folder"/></svg><span id="folder">未选择项目</span><span id="host"></span></div>
+      <button type="button" class="plain icon" id="settings" aria-label="高级设置" aria-controls="advanced" aria-expanded="false" title="高级设置"><svg><use href="#i-tune"/></svg></button>
+    </header>
+    <section class="mode">
+      <div class="title"><h1 id="title">持续模式</h1><p id="phase" aria-live="polite">正在读取状态</p></div>
+      <button type="button" id="toggle" role="switch" aria-labelledby="title" aria-describedby="phase" aria-checked="false" disabled>
+        <span><svg viewBox="0 0 32 24"><use href="#i-loop"/></svg></span>
+      </button>
+    </section>
+    <div class="error" id="error" role="alert" hidden></div>
+    <section id="advanced" hidden aria-label="高级设置">
+      <div class="caption"><h2>高级设置</h2>
+        <button class="icon plain" id="theme" aria-label="切换明暗主题" title="切换明暗主题"><svg><use href="#i-moon" id="sunmoon"/></svg></button>
+      </div>
+      <div class="setting"><span>工作项目</span>
+        <button class="plain picker" id="project"><svg><use href="#i-folder"/></svg><span id="projectName">选择项目</span><svg><use href="#i-next"/></svg></button>
+      </div>
+      <div class="setting"><label for="owner">目标对话</label>
+        <select id="owner"><option value="">仅本地检查器</option></select>
+      </div>
+      <div class="setting links"><button class="plain accent" id="connection"><svg><use href="#i-link"/></svg><span id="connectionName">接入 Agent</span></button>
+        <button class="plain" id="copy" hidden>复制接入说明</button>
+      </div>
+      <p id="help"></p>
+      <div id="budget">
+        <div class="caption"><h3>执行方式</h3><small id="scope"></small></div>
+        <div class="tabs" role="group" aria-label="执行方式">
+          <button data-profile="persistent" aria-pressed="true">持续模式</button>
+          <button data-profile="economy" aria-pressed="false">节省模式</button>
+          <button data-profile="custom" aria-pressed="false">自定义</button>
+        </div>
+        <p id="explain"></p>
+        <div id="numbers" hidden>
+          <div class="setting"><label for="count">最多验收</label>
+            <div class="stepper"><button data-adjust="-1" aria-label="减少一次">−</button>
+            <div><input id="count" value="3" type="number" min="1" max="999" inputmode="numeric"><span>次</span></div>
+            <button data-adjust="1" aria-label="增加一次">+</button></div>
+          </div>
+          <div class="setting"><label for="minutes">总时长</label>
+            <div class="stepper"><button data-adjust="-5" aria-label="减少五分钟">−</button>
+            <div><input id="minutes" value="15" type="number" min="1" max="1440" inputmode="numeric"><span>分钟</span></div>
+            <button data-adjust="5" aria-label="增加五分钟">+</button></div>
+          </div>
+        </div>
+      </div>
+      <div id="runtime" hidden>
+        <div class="stats"><span id="used"></span><span id="time"></span></div>
+        <p id="detail"></p>
+        <div class="setting" id="job">
+          <button id="cancel" class="plain danger">结束任务</button>
+          <button id="recover" class="plain accent" hidden>检查已停止</button>
+          <button id="wake" class="plain accent" hidden><svg><use href="#i-wake"/></svg>立即唤醒</button>
+        </div>
+      </div>
+      <footer><button id="exit" class="plain">退出面板</button><button id="save" class="primary">完成</button></footer>
+    </section>
+  </article>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+ <div class="dialogtop"><h2 id="dialogTitle">接入 Agent</h2><button id="dismiss" class="icon plain" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+ <p id="question"></p>
+ <div id="hosts" hidden>
+  <div class="setting"><span>Codex</span><button data-host="codex">连接</button></div>
+  <div class="setting"><span>Claude Code</span><button data-host="claude">连接</button></div>
+  <div class="setting"><span>Antigravity</span><button data-host="antigravity">连接</button></div>
+  <p>审阅配置，在客户端允许加载，再重开项目。Orca 请按实际执行端选择。</p>
+  <h3>需手动加载的桥接配置</h3>
+  <div class="setting"><span>DSH</span><div><button data-setup="dsh" class="plain accent" hidden>查看</button><button data-host="dsh">生成配置</button></div></div>
+  <div class="setting"><span>Hermes</span><div><button data-setup="hermes" class="plain accent" hidden>查看</button><button data-host="hermes">生成配置</button></div></div>
+  <div class="setting"><span>OpenClaw</span><div><button data-setup="openclaw" class="plain accent" hidden>查看</button><button data-host="openclaw">生成配置</button></div></div>
+  <p>生成后点「查看」，按说明接入。不会修改全局配置。</p>
+ </div>
+ <textarea readonly rows="6" id="transfer" hidden aria-label="接入说明"></textarea>
+ <div class="actions" id="confirmation" hidden><button id="back">返回</button><button id="yes" class="primary">确认</button></div>
+</dialog>
+</body>
+</html>
