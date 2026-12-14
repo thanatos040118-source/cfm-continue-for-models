@@ -23,7 +23,7 @@ CFM 从本地检查器取得本次失败的文件版本，确认项目、会话�
 
 ## 复跑一次，不用模型账号
 
-在本仓库的源码根目录执行。需要 Python 3.9+、SQLite、本机可信的 DSH CLI、可写的临时目录和可用的工作区沙箱。把下方路径换成本机的 DSH 命令行入口。若 `dsh` 已加入 PATH，在 PowerShell 运行 `Get-Command dsh -All` 确认位置。
+在解压后的源码根目录运行下面的模块命令，保留 `-m`，以便 Python 能找到项目里的 `tools`。需要 Python 3.9+、SQLite、本机可信的 DSH CLI、可写的临时目录和可用的工作区沙箱。把下方路径换成本机的 DSH 命令行入口。若 `dsh` 已加入 PATH，在 PowerShell 运行 `Get-Command dsh -All` 确认位置。
 
 ```powershell
 python -B -X utf8 -m examples.dsh_replay --dsh "D:\Apps\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" --work ".\work"
@@ -43,7 +43,12 @@ PASS | two DSH sessions | scripted local replies | no online model
 
 ## 在自己的项目中接入
 
-1. 先在可信项目的副本里尝试。在源码根目录运行 `python -B -X utf8 -m tools.host_skill --host dsh --root "项目目录"` 预览，在同一命令末尾加 `--apply` 安装。手动安装时选择多端包中的 `B/cfm`，放到 `.dsh/skills/cfm`。只选择一种安装方式。
+1. 解压[最新源码 ZIP](https://github.com/thanatos040118-source/cfm-continue-for-models/archive/refs/heads/main.zip)，进入含 `tools` 目录的文件夹。将下方的“项目目录”换成可信项目副本的路径，先预览安装位置。确认后在命令末尾加 `--apply` 安装。使用这条命令即可，无需另装 v0.5.0 多端包。
+
+   ```powershell
+   python -B -X utf8 -m tools.host_skill dsh --root "项目目录"
+   ```
+
 2. 打开项目里的 `.dsh/skills/cfm/打开持续模式.cmd`，也可从项目根目录运行 `python -I -B -X utf8 .dsh/skills/cfm/scripts/panel.py --root .`。到「高级设置 → 接入 Agent → DSH」生成配置，核对 `.verify-and-continue/dsh-hooks.json` 中的程序和脚本路径。
 3. 在已启用的插件列表里合并面板提供的内容。若你使用 [DSH CLI 的 --patch](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/reference/README.md)，则将下列增量内容另存为项目根目录下的 `cfm.patch.yml`，从项目根目录启动 `dsh --patch ./cfm.patch.yml`。二选一，避免重复挂载。
 

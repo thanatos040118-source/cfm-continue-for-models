@@ -4,7 +4,7 @@
 
 [下载 v0.5.0](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip) · [使用说明书](skills/cfm/references/panel.md) · [八种 Agent 接入指南](docs/hosts.md) · [English](README.en.md) · [MIT](LICENSE) · [兼容性反馈](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1)
 
-**试用腾讯 WorkBuddy · 0.6.0.dev1**　请使用这份源码中的 `skills/cfm`。预览版支持项目 Skill 读取本地开关，还提供实验性会话钩子。[安装与验证步骤](docs/workbuddy.md)中的新功能未包含在 v0.5.0 下载包内。
+**试用 WorkBuddy 和 Windows DSH 更新**　[下载最新源码 ZIP](https://github.com/thanatos040118-source/cfm-continue-for-models/archive/refs/heads/main.zip)，解压后按 [WorkBuddy 安装指南](docs/workbuddy.md)或 [DSH 安装指南](docs/dsh.md#在自己的项目中接入)操作。开发版 `0.6.0.dev1` 包含这两项更新。正式版 `v0.5.0` 的附件仍保留原内容。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark.png">

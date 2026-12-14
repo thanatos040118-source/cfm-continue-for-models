@@ -4,7 +4,9 @@
 
 [Download the switch](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip) · [All downloads](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/tag/v0.5.0) · [中文说明](README.md) · [MIT](LICENSE) · [Compatibility reports](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1)
 
-**Tencent WorkBuddy preview · 0.6.0.dev1** — use `skills/cfm` from this checkout. The v0.5.0 downloads predate this integration. Copy it to `.codebuddy/skills/cfm` in a trusted project, enable ∞ in local checker mode, select `cfm` in WorkBuddy and explicitly ask it to use this project's switch. One local task has no chat identity. Use a single trusted conversation. See the [guide](docs/workbuddy.md).
+**Try WorkBuddy and the Windows DSH update** · [Download the main ZIP](https://github.com/thanatos040118-source/cfm-continue-for-models/archive/refs/heads/main.zip) and extract it first. This development build (`0.6.0.dev1`) includes both changes. The v0.5.0 packages predate them.
+
+For [WorkBuddy](docs/workbuddy.md), copy `skills/cfm` to `.codebuddy/skills/cfm` in a trusted project, enable ∞ in local checker mode, select `cfm` in WorkBuddy and ask it to use this project's switch. Use one trusted conversation at a time. For [DSH](docs/dsh.md#english-summary), preview installation from the extracted directory with `python -B -X utf8 -m tools.host_skill dsh --root "/path/to/project"`. Add `--apply` after checking the destination.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark.png">
