@@ -23,7 +23,7 @@ CFM 从本地检查器取得本次失败的文件版本，确认项目、会话�
 
 ## 复跑一次，不用模型账号
 
-在解压后的源码根目录运行下面的模块命令，保留 `-m`，以便 Python 能找到项目里的 `tools`。需要 Python 3.9+、SQLite、本机可信的 DSH CLI、可写的临时目录和可用的工作区沙箱。把下方路径换成本机的 DSH 命令行入口。若 `dsh` 已加入 PATH，在 PowerShell 运行 `Get-Command dsh -All` 确认位置。
+下载并解压 [v0.6.0 源码包](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.6.0/cfm-source-v0.6.0.zip)，在包含 `examples` 的目录运行下面的模块命令，保留 `-m`，以便 Python 能找到项目里的 `tools`。需要 Python 3.9+、SQLite、本机可信的 DSH CLI、可写的临时目录和可用的工作区沙箱。把下方路径换成本机的 DSH 命令行入口。若 `dsh` 已加入 PATH，在 PowerShell 运行 `Get-Command dsh -All` 确认位置。
 
 ```powershell
 python -B -X utf8 -m examples.dsh_replay --dsh "D:\Apps\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" --work ".\work"
@@ -43,7 +43,7 @@ PASS | two DSH sessions | scripted local replies | no online model
 
 ## 在自己的项目中接入
 
-1. 解压[最新源码 ZIP](https://github.com/thanatos040118-source/cfm-continue-for-models/archive/refs/heads/main.zip)，进入含 `tools` 目录的文件夹。将下方的“项目目录”换成可信项目副本的路径，先预览安装位置。确认后在命令末尾加 `--apply` 安装。使用这条命令即可，无需另装 v0.5.0 多端包。
+1. 解压[v0.6.0 源码包](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.6.0/cfm-source-v0.6.0.zip)，进入含 `tools` 目录的文件夹。将下方的“项目目录”换成可信项目副本的路径，先预览安装位置。确认后在命令末尾加 `--apply` 安装。也可直接将[多端包](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.6.0/cfm-hosts-v0.6.0.zip)中的 `B/cfm` 复制到 `.dsh/skills/cfm`。只选一种安装方式。
 
    ```powershell
    python -B -X utf8 -m tools.host_skill dsh --root "项目目录"

@@ -2,11 +2,11 @@
 
 **One ∞ switch for persistent agent work.** Keep going while there is useful work, pause when a decision is missing, and distinguish verified results from a manual handoff.
 
-[Download the switch](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip) · [All downloads](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/tag/v0.5.0) · [中文说明](README.md) · [MIT](LICENSE) · [Compatibility reports](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1)
+[Download the v0.6.0 switch](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.6.0/cfm-skill-v0.6.0.zip) · [All downloads](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/tag/v0.6.0) · [中文说明](README.md) · [MIT](LICENSE) · [Compatibility reports](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1)
 
-**Try WorkBuddy and the Windows DSH update** · [Download the main ZIP](https://github.com/thanatos040118-source/cfm-continue-for-models/archive/refs/heads/main.zip) and extract it first. This development build (`0.6.0.dev1`) includes both changes. The v0.5.0 packages predate them.
+**New in v0.6.0** · [Download the host archive](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.6.0/cfm-hosts-v0.6.0.zip) for Tencent WorkBuddy and DeepSeek Harness (DSH). WorkBuddy desktop behavior still needs field testing. The [source archive](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.6.0/cfm-source-v0.6.0.zip) includes a local DSH replay and Windows setup notes.
 
-For [WorkBuddy](docs/workbuddy.md), copy `skills/cfm` to `.codebuddy/skills/cfm` in a trusted project, enable ∞ in local checker mode, select `cfm` in WorkBuddy and ask it to use this project's switch. Use one trusted conversation at a time. For [DSH](docs/dsh.md#english-summary), preview installation from the extracted directory with `python -B -X utf8 -m tools.host_skill dsh --root "/path/to/project"`. Add `--apply` after checking the destination.
+For [WorkBuddy](docs/workbuddy.md), copy `A/cfm` to `.codebuddy/skills/cfm` in your project. Enable ∞ in local checker mode, select `cfm` in WorkBuddy and ask it to use the project switch. Use one trusted conversation at a time. For [DSH](docs/dsh.md#english-summary), use `B/cfm` or preview installation from the extracted source directory with `python -B -X utf8 -m tools.host_skill dsh --root "/path/to/project"`. Add `--apply` after checking the destination.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark.png">
@@ -19,13 +19,13 @@ The local panel is inspired by [Persistent mode in Codex](https://learn.chatgpt.
 
 ## Try it without a model account
 
-From a source checkout, run `python -B -X utf8 -m examples.persistent`. The local demo ends with `status=passed proposals=2 submissions=2 lookups=2`.
+From the extracted source directory, run `python -B -X utf8 -m examples.persistent`. The local demo ends with `status=passed proposals=2 submissions=2 lookups=2`.
 
-[Run the DSH comparison](docs/dsh.md#english-summary) from the current checkout. On Windows, DeepSeek Harness accepted one Stop block when the scripted client tried to finish after a failure. The separate live DeepSeek Flash run passed five public tests and eight holdout cases before its first Stop. The live control could not connect. This is one working integration with no paired performance estimate. The v0.5.0 downloads predate the Windows timeout fix and DSH replay.
+[Run the DSH comparison](docs/dsh.md#english-summary) from the current checkout. On Windows, DeepSeek Harness accepted one Stop block when the scripted client tried to finish after a failure. The separate live DeepSeek Flash run passed five public tests and eight holdout cases before its first Stop. The live control could not connect. This is one working integration with no paired performance estimate.
 
 ## Set up once
 
-1. Extract the entire [Skill archive](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip) to a trusted, stable location. Use Python 3.9+ with SQLite, preferably a maintained release. The graphical folder picker needs Tk.
+1. Extract the entire [Skill archive](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.6.0/cfm-skill-v0.6.0.zip) to a trusted, stable location. Use Python 3.9+ with SQLite, preferably a maintained release. The graphical folder picker needs Tk.
 2. On Windows, drop your project folder onto **打开持续模式.cmd** or double-click the launcher. It looks for `pythonw.exe` or `pyw.exe`. If needed, run `python -I -B -X utf8 scripts/panel.py --root "PROJECT"` inside `cfm`. Elsewhere, from the extracted `cfm` folder run `python3 -I -B -X utf8 scripts/panel.py --root "/path/to/project"`.
 3. Open **高级设置** (advanced settings) with the sliders icon. Check **工作项目** (workspace). Use **接入 Agent** (connect) to prepare a project hook or an optional bridge. Review the files, load them in your client, and reopen the workspace.
 4. Send a harmless message in the intended session, then choose **目标对话** (target session) by recent activity and short hash. Click **保存设置** (save). Each project has one current task.
@@ -35,7 +35,7 @@ For a host without hooks, choose **仅本地检查器** (local checker only), en
 
 ## Choose an integration
 
-The [host archive](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-hosts-v0.5.0.zip) contains two versions of the Skill. Copy just the inner `cfm` folder. The panel also works directly from the extracted archive.
+The [host archive](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.6.0/cfm-hosts-v0.6.0.zip) contains two versions of the Skill. Copy just the inner `cfm` folder. The panel also works directly from the extracted archive.
 
 | Agent | Skill directory, relative to the workspace | Optional connection |
 |---|---|---|
@@ -61,7 +61,7 @@ For the four manual bridges, **生成配置** creates a local snippet and **查�
 
 ## Test without an account
 
-Run from the [source archive](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-source-v0.5.0.zip) or a checkout.
+Run from the [source archive](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.6.0/cfm-source-v0.6.0.zip) or a checkout.
 
 ```sh
 python -B -X utf8 -m examples.persistent

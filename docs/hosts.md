@@ -1,8 +1,8 @@
 # Continue for Models · 八种 Agent 的接入方式
 
-**CFM 工作版**　|　[开关使用说明](https://github.com/thanatos040118-source/cfm-continue-for-models/blob/main/skills/cfm/references/panel.md)　|　[下载 v0.5.0](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/tag/v0.5.0)
+**CFM v0.6.0**　|　[开关使用说明](https://github.com/thanatos040118-source/cfm-continue-for-models/blob/v0.6.0/skills/cfm/references/panel.md)　|　[下载 v0.6.0](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/tag/v0.6.0)
 
-**WorkBuddy 需使用含本项适配的源码或预览包。** 旧版 v0.5.0 没有相应的接入脚本。欢迎[反馈各端兼容性或申请新适配](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1)。
+**新接入**　[WorkBuddy](https://github.com/thanatos040118-source/cfm-continue-for-models/blob/v0.6.0/docs/workbuddy.md) 用 `A/cfm`，桌面实际加载仍需确认。[DSH](https://github.com/thanatos040118-source/cfm-continue-for-models/blob/v0.6.0/docs/dsh.md) 用 `B/cfm`，Windows 旧配置需重新生成才能采用新的超时。欢迎[反馈兼容性或申请新适配](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1)。
 
 想先试开关，可用多端包里的 `A/cfm` 或 `B/cfm`，两份的面板和脚本相同。Windows 双击「打开持续模式.cmd」或把项目文件夹拖到启动器上。其他系统在该目录运行 `python3 -I -B -X utf8 scripts/panel.py --root "/path/to/project"`。需要带 SQLite 的 Python 3.9+。图形选目录需 Tk。
 
@@ -29,7 +29,7 @@
 
 ### DSH
 
-[Windows 实测与离线复现](https://github.com/thanatos040118-source/cfm-continue-for-models/blob/main/docs/dsh.md) · 安装多端包时选 `B/cfm`，复制到项目的 `.dsh/skills/cfm`。
+[Windows 实测与离线复现](https://github.com/thanatos040118-source/cfm-continue-for-models/blob/v0.6.0/docs/dsh.md) · 安装多端包时选 `B/cfm`，复制到项目的 `.dsh/skills/cfm`。
 
 准备支持 `@deepseek-ai/dsh-hooks-codex` 的 DSH。在插件清单加入面板给出的片段，从项目根目录启动。挂载形式如下。
 
@@ -49,7 +49,7 @@
         configPath: ./.verify-and-continue/dsh-hooks.json
 ```
 
-Windows 版 DSH 启动沙箱和 PowerShell 可能超过 5 秒。当前源码为新生成的 Windows DSH 钩子预留 45 秒。旧配置仍可识别。需要更新时，在旧任务结束后断开并重新生成，再重启客户端。
+Windows 版 DSH 启动沙箱和 PowerShell 可能超过 5 秒。v0.6.0 为新生成的 Windows DSH 钩子预留 45 秒。旧配置仍可识别。需要更新时，在旧任务结束后断开并重新生成，再重启客户端。
 
 桥在进程启动时读取配置。CFM 不依赖其 `stop_hook_active` 记录重试次数，另用当前会话、回合与新证据序号去重。缺少回合标识时跳过续跑。不要把这个配置重复挂到别的事件桥。若环境不支持这项实验插件，建议使用 B。
 

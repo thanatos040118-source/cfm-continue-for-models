@@ -1,6 +1,6 @@
 # CFM 使用说明书
 
-**Continue for Models · 0.6.0.dev1 预览**　|　[检查器命令](checker.md)　|　[Agent 接入指南](https://github.com/thanatos040118-source/cfm-continue-for-models/blob/main/docs/hosts.md)
+**Continue for Models · v0.6.0**　|　[检查器命令](checker.md)　|　[Agent 接入指南](https://github.com/thanatos040118-source/cfm-continue-for-models/blob/v0.6.0/docs/hosts.md)
 
 要让 Agent 处理一项需要反复验证的任务，先接入它所在的项目，选定对话，然后打开 **∞**。面板默认关闭。开启后按平时的方式发消息即可。
 

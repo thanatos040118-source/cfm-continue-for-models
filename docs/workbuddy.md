@@ -1,10 +1,10 @@
-# 在腾讯 WorkBuddy 里使用 CFM · 0.6.0.dev1
+# 在腾讯 WorkBuddy 里使用 CFM · v0.6.0
 
-**先用项目 Skill。** 适合能访问同一项目和 Python 的 WorkBuddy 桌面端。这个预览已用本地面板、检查器和合成事件验证，尚未在 WorkBuddy 桌面客户端实测。公开的 v0.5.0 压缩包不含本页新增的助手脚本和钩子。
+**先用项目 Skill。** 适用于能访问同一项目和 Python 的 WorkBuddy 桌面端。已用本地面板、检查器和合成事件验证。尚未在 WorkBuddy 桌面客户端确认技能加载、模型执行和自动继续。
 
 ## 首次安装
 
-1. 从含本页的源码中取出 `skills/cfm`，或解压本次预览的 Skill 包。把整个 `cfm` 文件夹复制到项目的 `.codebuddy/skills/`。最后应能看到 `.codebuddy/skills/cfm/SKILL.md` 和 `.codebuddy/skills/cfm/scripts/workbuddy.py`。只保留一份。已有副本先检查本地改动。
+1. 解压[通用 Skill 包](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.6.0/cfm-skill-v0.6.0.zip)或取[多端包](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.6.0/cfm-hosts-v0.6.0.zip)中的 `A/cfm`。也可以使用源码里的 `skills/cfm`。把整个 `cfm` 文件夹复制到项目的 `.codebuddy/skills/`。最后应能看到 `.codebuddy/skills/cfm/SKILL.md` 和 `.codebuddy/skills/cfm/scripts/workbuddy.py`。只保留一份。已有副本先检查本地改动。
 2. 在 WorkBuddy 打开**该项目根目录**，审阅工作区信任提示。在技能选择器确认有 `cfm`。此路径见[腾讯的项目级代码开发配置](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project)。
 3. 准备带 SQLite 的 Python 3.9+。Windows 双击项目内 `cfm` 目录的「打开持续模式.cmd」。其他系统在项目根运行 `python3 -I -B -X utf8 .codebuddy/skills/cfm/scripts/panel.py`。核对面板顶端的项目名称。首次使用时目标为「仅本地检查器」。
 

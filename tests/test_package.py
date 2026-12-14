@@ -1,5 +1,7 @@
 """The public packages must include only declared files and be reproducible."""
 import hashlib
+import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -36,6 +38,27 @@ class Distribution(unittest.TestCase):
                     self.assertIn(b"disable-model-invocation: true",z.read("B/cfm/SKILL.md"))
                     self.assertNotIn(b"disable-model-invocation:",z.read("A/cfm/SKILL.md"))
                 self.assertFalse(any(".sqlite" in n or "/work/" in n or "/.git/" in n for n in z.namelist()))
+
+    def test_packaged_versions_and_download_links(self):
+        for name in ("openclaw.plugin.json", "package.json"):
+            file = ROOT / "skills/cfm/bridges/openclaw" / name
+            self.assertEqual(json.loads(file.read_text(encoding="utf8"))["version"], VERSION)
+        if not re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", VERSION):
+            return
+        for path in ("docs/hosts.md", "docs/workbuddy.md", "skills/cfm/references/panel.md"):
+            self.assertIn(VERSION, (ROOT / path).read_text(encoding="utf8"))
+        for path in ("README.md", "README.en.md"):
+            text = (ROOT / path).read_text(encoding="utf8")
+            for part in ("skill", "hosts", "source"):
+                link = f"/releases/download/v{VERSION}/cfm-{part}-v{VERSION}.zip"
+                self.assertIn(link, text, path)
+            self.assertNotIn(VERSION + ".dev", text)
+
+    def test_install_examples_use_positional_host(self):
+        for host, module in (("dsh", "-m tools.host_skill"), ("workbuddy", "tools/host_skill.py")):
+            guide = (ROOT / "docs" / (host + ".md")).read_text(encoding="utf8")
+            self.assertIn(f"{module} {host} --root ", guide)
+            self.assertNotIn(f"--host {host}", guide)
 
     def test_existing_output_never_overwritten(self):
         original=self.root/"keep"

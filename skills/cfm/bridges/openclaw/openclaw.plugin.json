@@ -1,7 +1,7 @@
 {
   "id": "cfm-local",
   "name": "Continue for Models",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Opt-in local session binding for the CFM panel.",
   "activation": {
     "onCapabilities": [
