@@ -2,6 +2,8 @@
 
 本版在本机运行 Python、SQLite、浏览器和生成的钩子命令，使用合成的客户端事件、模型文本和操作回执。这个范围能验证开关和状态机。真实服务的行为必须在获得授权的环境里另测。
 
+[DSH 实机报告](dsh.md)和[四组脱敏观测](dsh-results.json)记录了 Windows 真实客户端接入、固定回复对照和在线样本。该轮没有获得有效的在线关组结果。请把它与下方自动化测试分开解读。
+
 ## 无账号离线复验
 
 在解压后的源码目录中运行。Python 需要 SQLite。若 PATH 上有 Node.js，会额外运行 OpenClaw 插件测试。没有 Node 时该用例会明确标记跳过。
@@ -24,6 +26,7 @@ status=passed proposals=2 submissions=2 lookups=2
 | 连续失败、续跑上限、补充跟踪文件、检查进程退出 | [暂停与恢复测试](../tests/test_safeguards.py) |
 | 项目路径、并发开关、回环服务 | [面板测试](../tests/test_panel.py) |
 | DSH、Hermes 和 OpenClaw 的额外接入 | [桥接回放](../tests/test_bridges.py) |
+| [WorkBuddy 项目 Skill 与实验钩子](workbuddy.md) | [项目开关、会话隔离、本轮标识与去重](../tests/test_workbuddy.py) |
 | 补充要求、对账、事件唤醒 | [SDK 测试](../tests/test_persistent_sdk.py) |
 | 已完成一次传输但仍需续轮 | [采集器测试](../tests/test_continuation.py) |
 | 模型请求模板和模拟响应 | [集成测试](../tests/test_integration.py) |
@@ -41,6 +44,8 @@ status=passed proposals=2 submissions=2 lookups=2
 7. **按能力单独记录**。项目配置可生成、宿主实际加载、设置送达、模型执行、收到 Stop、自动续跑、最终通过分别记录。无法看到的项目填未知。不同套餐之间不能从个别任务反推额度等价。
 
 ## 建议反馈模板
+
+[在 GitHub 反馈兼容性](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1)。若只想建议新 Agent，给出名称、系统和官方文档即可。测试反馈请注明离线回放或实际客户端，按下面的项目选择填写。
 
 ```text
 CFM 版本 / 系统 / Python / Node

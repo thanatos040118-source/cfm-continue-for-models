@@ -1,5 +1,7 @@
 # Contributing to CFM
 
+[Report a working integration, a blocker or a new client request](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1). A short comment is enough. Include the OS, client and CFM versions, setup path and the last step you could confirm. Distinguish a local replay, settings returned to a host and an observed continuation. No paid run is required. Remove private paths, transcripts, panel URLs and identifiers.
+
 Useful contributions include reproducible host compatibility results, focused adapters and improvements to how the switch handles interruption. Please use synthetic data and keep live account experiments separate from the offline suite.
 
 1. Describe the user-visible behavior and the exact host version, operating system and integration path involved.

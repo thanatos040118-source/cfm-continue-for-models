@@ -1,12 +1,14 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const list=s=>Array.from(document.querySelectorAll(s));
-const names={codex:"Codex",claude:"Claude Code",antigravity:"Antigravity",dsh:"DSH",hermes:"Hermes",openclaw:"OpenClaw"};
+const names={codex:"Codex",claude:"Claude Code",antigravity:"Antigravity",dsh:"DSH",workbuddy:"WorkBuddy",hermes:"Hermes",openclaw:"OpenClaw"};
 const paths={codex:".codex/hooks.json",claude:".claude/settings.local.json",antigravity:".agents/hooks.json",
   dsh:".verify-and-continue/dsh-hooks.json",hermes:".verify-and-continue/hermes-hooks.yaml",
+  workbuddy:".verify-and-continue/workbuddy-hooks.json",
   openclaw:".verify-and-continue/openclaw-entry.json"};
 const guides={
   dsh:"把下方项目加入 DSH 已启用的插件列表。需支持 @deepseek-ai/dsh-hooks-codex，请从当前项目根目录启动。",
+  workbuddy:"仅在 WorkBuddy 支持命令钩子时手动合并到受信任的插件 hooks/hooks.json。保留已有项，重开项目。只有请求标识匹配才会尝试续跑。不支持时用 Skill 和仅本地检查器。",
   hermes:"仅用于本机交互会话。审阅并合并到当前 Hermes 配置的 hooks 段。保留已有条目，重开客户端并逐条核准。",
   openclaw:"仅用于可信的单用户本机主会话。插件需要会话访问和添加上下文的权限。核对插件代码和路径后手动合并配置，保留已有的限制。"
 };
@@ -107,6 +109,9 @@ function controls(){
     !selection&&live()&&s.mode==="on"?"当前开关只控制本地验收。可将接入说明和任务一起发送给 Agent。":
     !selection&&attached()?"在目标对话发送普通消息，按最近活动时间选择对话。":
     !selection?"连接客户端后可选择目标对话。":
+    s.workbuddy_delivery==="context_only"?"WorkBuddy 未提供本轮标识。已返回设置，本轮不请求续跑。":
+    s.workbuddy_delivery==="requested"?"已向 WorkBuddy 请求续跑。请在对话里确认是否继续。":
+    s.workbuddy_delivery==="identified"?"已收到 WorkBuddy 本轮标识。实际续跑取决于客户端。":
     live()?"当前任务仅关联此对话。":"将记住此对话。下次开启前请确认目标。";
   for(const id of ["copy","exit","cancel","wake","recover"])$(id).disabled=waiting;
 }

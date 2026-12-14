@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased · 0.6.0.dev1
+
+- Allow up to 45 seconds for new DSH hooks on Windows. Existing exact five-second configurations remain recognized without being rewritten.
+- Include a loopback-only model fixture for DSH, sample CSV projects, separate holdout checks and a Windows field report. The live control failed at transport, so there is no paired accuracy or cost claim.
+
+- Project Skill for Tencent WorkBuddy with an explicit, read-only path to the enabled local switch. No global configuration changes.
+- Optional WorkBuddy command hooks. Request one follow-up only for a matching generation and fresh evidence. Missing generation IDs allow context only. Desktop behavior still needs field validation.
+- [Agent compatibility reports and requests](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1).
+
 ## 0.5.0 · Continue for Models (CFM)
 
 First public CFM release. The earlier local prototype used the name Verify and Continue.

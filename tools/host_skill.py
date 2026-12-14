@@ -12,7 +12,7 @@ FILES = (
     "SKILL.md", "LICENSE", "agents/openai.yaml", "references/checker.md",
     "references/panel.md", "scripts/check.py", "scripts/panel.py",
     "scripts/panel_state.py", "scripts/prompt.py",
-    "scripts/bridges.py", "bridges/openclaw/index.mjs",
+    "scripts/bridges.py", "scripts/workbuddy.py", "bridges/openclaw/index.mjs",
     "bridges/openclaw/openclaw.plugin.json", "bridges/openclaw/package.json",
     "scripts/vac_policy.py", "scripts/vac_runtime.py", "assets/panel.html",
     "assets/panel.css", "assets/panel.js", "打开持续模式.cmd",
@@ -23,6 +23,7 @@ HOSTS = {
     "claude-code": (".claude/skills", "frontmatter", "/"+NAME),
     "antigravity": (".agents/skills", "instruction", "/"+NAME),
     "dsh": (".dsh/skills", "frontmatter", "/"+NAME),
+    "workbuddy": (".codebuddy/skills", "instruction", "Select cfm in Skills"),
     "hermes": (".hermes/skills", "instruction", "/"+NAME),
     "openclaw": ("skills", "frontmatter", "/skill "+NAME),
     "gemini-cli": (".agents/skills", "instruction", NAME),
@@ -53,6 +54,14 @@ def build(host, root, via=None, apply=False):
     for path in (root, *[root / p for p in Path(folder).parents], root/folder, target):
         if linked(path):
             raise ValueError("linked destination")
+    if key == "workbuddy":
+        # Some desktop installations already use this alternative project layout.
+        other = root/".workbuddy"
+        for path in (other, other/"skills", other/"skills"/NAME):
+            if linked(path):
+                raise ValueError("linked WorkBuddy skill location")
+        if (other/"skills"/NAME).exists():
+            raise FileExistsError("WorkBuddy project already has .workbuddy/skills/cfm; use one copy")
     mirrors = ((".agents",) if key in ("dsh", "hermes") else
                (".dsh", ".hermes") if folder == ".agents/skills" else ())
     result_note = any((root/sub/"skills"/NAME).exists() for sub in mirrors)

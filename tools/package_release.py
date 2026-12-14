@@ -14,7 +14,12 @@ SOURCE = (
     ".gitignore", ".gitattributes", "LICENSE", "pyproject.toml", "README.md", "README.en.md",
     "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md",
     "docs/adapters.md", "docs/hosts.md", "docs/persistent-sdk.md", "docs/design.md", "docs/validation.md",
+    "docs/workbuddy.md", "docs/images/workbuddy-on.png",
     "docs/images/switch.png", "docs/images/dark.png", "docs/images/advanced.png",
+    "docs/dsh.md", "docs/dsh-results.json", "docs/images/dsh-pending.png", "docs/images/dsh-done.png",
+    "examples/dsh_replay.py", "examples/dsh_csv/importer.py", "examples/dsh_csv/verify.py",
+    "examples/dsh_csv/audit.py", "examples/dsh_csv/initial-sha256.json", "tests/test_dsh_replay.py",
+
     "examples/__init__.py", "examples/inspection.py", "examples/persistent.py",
     "tools/__init__.py", "tools/host_skill.py", "tools/package_release.py",
     "verify_continue/__init__.py", "verify_continue/adapters.py", "verify_continue/engine.py",
@@ -24,6 +29,7 @@ SOURCE = (
     "tests/test_persistent_sdk.py", "tests/test_continuation.py", "tests/test_long_runs.py",
     "tests/test_bridges.py", "tests/openclaw-probe.mjs", "tests/test_package.py",
     "tests/test_safeguards.py",
+    "tests/test_workbuddy.py",
 ) + tuple("skills/"+NAME+"/"+name for name in FILES)
 
 

@@ -2,7 +2,9 @@
 
 **One ∞ switch for persistent agent work.** Keep going while there is useful work, pause when a decision is missing, and distinguish verified results from a manual handoff.
 
-[Download the switch](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip) · [All downloads](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/tag/v0.5.0) · [中文说明](README.md) · [MIT](LICENSE)
+[Download the switch](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip) · [All downloads](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/tag/v0.5.0) · [中文说明](README.md) · [MIT](LICENSE) · [Compatibility reports](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1)
+
+**Tencent WorkBuddy preview · 0.6.0.dev1** — use `skills/cfm` from this checkout. The v0.5.0 downloads predate this integration. Copy it to `.codebuddy/skills/cfm` in a trusted project, enable ∞ in local checker mode, select `cfm` in WorkBuddy and explicitly ask it to use this project's switch. One local task has no chat identity. Use a single trusted conversation. See the [guide](docs/workbuddy.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark.png">
@@ -13,10 +15,16 @@ Suppose an agent fixes a new CSV format but breaks an older one. CFM can send a 
 
 The local panel is inspired by [Persistent mode in Codex](https://learn.chatgpt.com/docs/long-running-work). CFM runs separately from the model picker. Your host retains control of model selection, reasoning effort, permissions, usage and whether to continue. The current panel labels are in Chinese.
 
+## Try it without a model account
+
+From a source checkout, run `python -B -X utf8 -m examples.persistent`. The local demo ends with `status=passed proposals=2 submissions=2 lookups=2`.
+
+[Run the DSH comparison](docs/dsh.md#english-summary) from the current checkout. On Windows, DeepSeek Harness accepted one Stop block when the scripted client tried to finish after a failure. The separate live DeepSeek Flash run passed five public tests and eight holdout cases before its first Stop. The live control could not connect. This is one working integration with no paired performance estimate. The v0.5.0 downloads predate the Windows timeout fix and DSH replay.
+
 ## Set up once
 
 1. Extract the entire [Skill archive](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip) to a trusted, stable location. Use Python 3.9+ with SQLite, preferably a maintained release. The graphical folder picker needs Tk.
-2. On Windows, drop your project folder onto **打开持续模式.cmd** or double-click the launcher. Elsewhere, from the extracted `cfm` folder run `python3 -I -B -X utf8 scripts/panel.py --root "/path/to/project"`.
+2. On Windows, drop your project folder onto **打开持续模式.cmd** or double-click the launcher. It looks for `pythonw.exe` or `pyw.exe`. If needed, run `python -I -B -X utf8 scripts/panel.py --root "PROJECT"` inside `cfm`. Elsewhere, from the extracted `cfm` folder run `python3 -I -B -X utf8 scripts/panel.py --root "/path/to/project"`.
 3. Open **高级设置** (advanced settings) with the sliders icon. Check **工作项目** (workspace). Use **接入 Agent** (connect) to prepare a project hook or an optional bridge. Review the files, load them in your client, and reopen the workspace.
 4. Send a harmless message in the intended session, then choose **目标对话** (target session) by recent activity and short hash. Click **保存设置** (save). Each project has one current task.
 5. Turn on **∞**, then send the actual task. **已返回设置** means the hook returned settings to that session. Check the verification count and the resulting files to see what the agent actually did.
@@ -33,11 +41,12 @@ The [host archive](https://github.com/thanatos040118-source/cfm-continue-for-mod
 | Claude Code | B → `.claude/skills/` | Project hooks with evidence-based Stop requests |
 | Antigravity | A → `.agents/skills/` | Top-level invocation and idle Stop events |
 | DeepSeek Harness | B → `.dsh/skills/` | Mount the [experimental Codex bridge](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/hooks-codex/README.md) using the generated snippet from the project root |
+| Tencent WorkBuddy | A → `.codebuddy/skills/` | Project Skill reads an explicitly enabled local switch. Experimental command hooks need matching request IDs to ask for continuation. Desktop loading is unverified. |
 | Stably AI Orca | Follow the active Codex or Claude Code executor | Use that executor's actual worktree and supported events |
 | Hermes Agent | A → `.hermes/skills/` in a trusted Git project | Merge the generated [shell hook](https://hermesagent.com/docs/user-guide/features/hooks) entries into the active profile. Review each command. Local text sessions only |
 | OpenClaw | B → `skills/` | Optional local [plugin hooks](https://docs.openclaw.ai/plugins/hooks). Review the included plugin and its requested conversation access before loading it in a private, single-user workspace |
 
-For the three manual bridges, **生成配置** creates a local snippet and **查看** shows it. Merge it yourself without replacing other settings. Hermes and OpenClaw supply context and rely on the host to run the loop. The OpenClaw template targets the main local session of agent `main`. Avoid shared gateways. The panel never edits global settings or grants trust on your behalf.
+For the four manual bridges, **生成配置** creates a local snippet and **查看** shows it. Merge it yourself without replacing other settings. Hermes and OpenClaw supply context and rely on the host to run the loop. The OpenClaw template targets the main local session of agent `main`. Avoid shared gateways. The panel never edits global settings or grants trust on your behalf.
 
 ## Control and stop
 
@@ -57,8 +66,12 @@ python -B -X utf8 -m examples.persistent
 python -B -X utf8 -m unittest discover -s tests
 ```
 
-The demo finishes with `status=passed proposals=2 submissions=2 lookups=2`. The tests use synthetic provider and host events and real local state. Node.js enables an additional OpenClaw callback test. Provider availability, live client behavior and actual usage have not been certified. Screenshots use a local fixture.
+The demo finishes with `status=passed proposals=2 submissions=2 lookups=2`. The tests use synthetic provider and host events and real local state. Node.js enables an additional OpenClaw callback test. The home page image is a local fixture. [DSH evidence](docs/dsh.md) includes two Windows panel captures from one live task. Other hosts require separate checks.
 
 [Python SDK](docs/persistent-sdk.md) · [Transport adapters](docs/adapters.md) · [Security and privacy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+
+If this helped, a Star makes the project easier to find again. [Share a reproducible host result](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/new) with your version, switch state and final check. Omit raw logs, local paths and account details.
+
+[Tell us what works or request another agent](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1). Include the client and CFM versions, OS, connection method and last step you could confirm. Synthetic fixtures and small PRs are welcome. Keep access tokens, panel URLs, private paths and transcripts out of public posts.
 
 Independent project, distributed under the [MIT license](LICENSE).

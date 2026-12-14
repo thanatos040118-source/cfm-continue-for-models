@@ -129,6 +129,7 @@ class Hosts(Fixture):
         for host,via,folder in [
             ("codex",None,".agents/skills"), ("claude-code",None,".claude/skills"),
             ("dsh",None,".dsh/skills"), ("hermes",None,".hermes/skills"),
+            ("workbuddy",None,".codebuddy/skills"),
             ("antigravity",None,".agents/skills"), ("openclaw",None,"skills"),
             ("orca","codex",".agents/skills"), ("orca","claude-code",".claude/skills"),
             ("gemini-cli",None,".agents/skills"), ("portable",None,".agents/skills")]:

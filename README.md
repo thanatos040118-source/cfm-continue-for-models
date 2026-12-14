@@ -2,7 +2,9 @@
 
 **一个 ∞ 开关，让 Agent 在任务没做完时继续工作，在有证据表明完成时停下。**
 
-[直接下载](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip) · [使用说明书](skills/cfm/references/panel.md) · [七种 Agent 接入指南](docs/hosts.md) · [English](README.en.md) · [MIT](LICENSE)
+[下载 v0.5.0](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip) · [使用说明书](skills/cfm/references/panel.md) · [八种 Agent 接入指南](docs/hosts.md) · [English](README.en.md) · [MIT](LICENSE) · [兼容性反馈](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1)
+
+**试用腾讯 WorkBuddy · 0.6.0.dev1**　请使用这份源码中的 `skills/cfm`。预览版支持项目 Skill 读取本地开关，还提供实验性会话钩子。[安装与验证步骤](docs/workbuddy.md)中的新功能未包含在 v0.5.0 下载包内。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark.png">
@@ -13,10 +15,22 @@
 
 CFM 借鉴 [Codex 持续模式](https://learn.chatgpt.com/docs/long-running-work)的交互和任务推进方式。它提供本机面板、可移植 Skill 和 Python SDK。面板独立运行，保留客户端的模型、推理强度、审批和订阅设置。界面截图使用本地示例项目和模拟会话。
 
+## 先看一次失败如何收尾
+
+在 [DeepSeek Harness 实机记录](docs/dsh.md)里，同一个提前结束动作遇到两种结果。关掉 ∞，DSH 接受收尾。打开 ∞，DSH 收到新的验收失败，拦下一次收尾，等预设修复通过后结束。**续跑由固定回复验证。** 另一次在线 DeepSeek Flash 任务主动完成了两次验收，在线关组连接失败，无法比较成功率。
+
+从[源码包](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-source-v0.5.0.zip)或本仓库根目录运行通用示例，无需模型账号。
+
+```sh
+python -B -X utf8 -m examples.persistent
+```
+
+看到 `status=passed proposals=2 submissions=2 lookups=2` 就跑通了。已安装 DSH 的用户可从当前源码[复跑真实客户端的开关对照](docs/dsh.md)。v0.5.0 发布附件不含这次新增的 DSH 回放。
+
 ## 第一次使用
 
-1. 下载并完整解压[开关与 Skill 包](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip)。准备带 SQLite 的 Python 3.9+，建议使用仍受支持的版本。Windows 文件夹选择器需要 Tk。
-2. Windows 将项目文件夹拖到 `cfm/打开持续模式.cmd` 上，或双击启动器。其他系统在 `cfm` 目录运行 `python3 -I -B -X utf8 scripts/panel.py --root "/path/to/project"`。
+1. 下载并完整解压[开关与 Skill 包](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-skill-v0.5.0.zip)。准备带 SQLite 的 Python 3.9+，建议使用仍受支持的版本。Windows 文件夹选择器需要 Tk。准备安装到 DeepSeek Harness 时，从[多端包](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-hosts-v0.5.0.zip)选择 `B/cfm`，或者使用[当前源码的 DSH 安装步骤](docs/dsh.md)。
+2. Windows 将项目文件夹拖到 `cfm/打开持续模式.cmd` 上，或双击启动器。Windows 启动器需能找到 `pythonw.exe` 或 `pyw.exe`。打不开时在 `cfm` 目录运行 `python -I -B -X utf8 scripts/panel.py --root "项目目录"`。其他系统在 `cfm` 目录运行 `python3 -I -B -X utf8 scripts/panel.py --root "/path/to/project"`。
 3. 点右上角「高级设置 → 接入 Agent」，按[接入指南](docs/hosts.md)加载所选客户端的配置。重开项目，回到目标对话发送一条普通消息。按活动时间选择对话，保存设置。
 4. **点亮 ∞，然后把任务发给该对话。** 看到「已返回设置」后，核对验收次数和实际结果。只选「仅本地检查器」时，需在高级设置中复制接入说明，与任务一起发送。
 
@@ -28,10 +42,13 @@ CFM 借鉴 [Codex 持续模式](https://learn.chatgpt.com/docs/long-running-work
 |---|---|
 | Codex、Claude Code、Antigravity | 项目级钩子。提供设置，收到新的失败或未完成进展后可请求继续 |
 | DeepSeek Harness（DSH） | 通过实验性 Codex 钩子桥接入，需手动加载 |
+| [腾讯 WorkBuddy](docs/workbuddy.md) | 在项目中选择 `cfm` 后可读取点亮的 ∞。可选命令钩子按同一请求标识尝试续跑，桌面端待实测 |
 | Hermes Agent、OpenClaw | 可选输入钩子或本机插件。任务由宿主自己的执行循环推进 |
 | Stably AI Orca | 跟随实际工作树中的 Codex 或 Claude Code 执行端 |
 
-七种宿主都提供 Skill 路线。**当前已验证本地脚本、开关和合成事件。** 真机加载、模型对指令的执行、费用和后台运行能力取决于目标客户端。详见[验证范围与复验方法](docs/validation.md)。
+八种宿主都提供 Skill 路线。目前有 [DSH 命令行实测](docs/dsh.md)。其他接入端的验证以本地脚本和合成事件为主。详见[验证范围与复验方法](docs/validation.md)。
+
+用过其中一款，或希望增加其他 Agent？在[兼容性征集帖](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1)留一条评论即可。写上客户端和版本、系统、接入方式，以及做到哪一步。成功记录、失败复现和新接入都欢迎。请先移除私有路径、面板网址、日志和密钥。
 
 ## 什么时候继续，什么时候停
 
@@ -64,14 +81,10 @@ CFM 借鉴 [Codex 持续模式](https://learn.chatgpt.com/docs/long-running-work
 | [cfm-source-v0.5.0.zip](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-source-v0.5.0.zip) | 源码、SDK、演示、测试、说明与打包脚本 |
 | [SHA-256 校验值](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/download/v0.5.0/cfm-v0.5.0-SHA256SUMS.txt) | 核对以上三个下载文件 |
 
-在源码根目录运行离线演示，无需账户和 API Key。
-
-```sh
-python -B -X utf8 -m examples.persistent
-```
-
 SDK 为 Codex、OpenAI Responses、Claude Messages、Gemini、DeepSeek 和兼容 Chat Completions 的接口提供请求或响应适配。开发者负责接入获授权的客户端。可自行填写模型 ID。
 
 [实现原理](docs/design.md) · [接入模型](docs/adapters.md) · [SDK](docs/persistent-sdk.md) · [版本变更](CHANGELOG.md) · [参与开发](CONTRIBUTING.md)
+
+如果它帮你复现并解决了一次任务提前结束的问题，欢迎点 Star 或[报告宿主版本和停止时发生的事](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/new)。请移除账号信息、日志原文和本机路径。
 
 独立开源项目，采用 [MIT 许可证](LICENSE)。允许商用、修改和再分发，请保留版权与许可声明。

@@ -26,7 +26,7 @@ def initial_root():
     if skill.parent.name != "skills":
         return None
     parent = skill.parent.parent
-    return parent.parent if parent.name in (".agents",".dsh",".claude",".hermes") else None
+    return parent.parent if parent.name in (".agents",".dsh",".claude",".hermes",".codebuddy") else None
 
 
 def pick():
@@ -79,7 +79,7 @@ class WorkspacePanel:
                     return {"text":instructions(self.root,snap["uid"],snap)}
                 if action=="setup":
                     host = data.get("host")
-                    if host not in ("dsh","hermes","openclaw") or connection(self.root,host)!="configured":
+                    if host not in ("dsh","hermes","openclaw","workbuddy") or connection(self.root,host)!="configured":
                         raise PanelError("请先生成项目配置")
                     if host=="dsh":
                         return {"text":"- name: '@deepseek-ai/dsh-hooks-codex'\n  config:\n    configPath: ./.verify-and-continue/dsh-hooks.json"}

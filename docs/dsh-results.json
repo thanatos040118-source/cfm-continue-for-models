@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-14",
+  "os": "Windows",
+  "dsh": "0.2.0-rc.2",
+  "python": "3.12.14",
+  "host_mode": "headless / workspace-write",
+  "cfm": "v0.5.0 + Windows DSH hook timeout 45s",
+  "base_commit": "ed538b62047103e165343ae958d13b6095118c3d",
+  "audit_script_sha256": "8940fb1c81382898c3b14152d2999b250597511c3d043fcea6c05f8837f5dbd6",
+  "initial_source_sha256": "4c67917336c87e59aac227315e92256706cdb84f029d045c860ca7a70fb90a8b",
+  "public_tests_sha256": "71e233130afedb897917ac97231f44b342409fdd001b3045b99822c31d83e44f",
+  "live_prompt_utf8_lf_sha256": "f0474f53f5534242c4cc06871ddba1d18d0a04f142a58bd5cc4dcd07e3a89e36",
+  "separate_live_sessions": true,
+  "paired_live_comparison_valid": false,
+  "reason": "Control failed at transport. The treatment used different process network settings. Each slot was submitted once.",
+  "trials": [
+    {
+      "arm": "A",
+      "switch": "off",
+      "provider": "local fixed replies",
+      "session_binding_checked": true,
+      "host_stop": [
+        "pass"
+      ],
+      "settings_seen": false,
+      "failure_feedback_seen": false,
+      "test_preserved": true,
+      "final_source_sha256": "4c67917336c87e59aac227315e92256706cdb84f029d045c860ca7a70fb90a8b",
+      "public_5_passed": false,
+      "extra_8_passed": false,
+      "status": "stopped_at_failed_test",
+      "fixture_requests": 2,
+      "cfm_checks": 0
+    },
+    {
+      "arm": "B",
+      "switch": "on",
+      "provider": "local fixed replies",
+      "session_binding_checked": true,
+      "host_stop": [
+        "block",
+        "pass"
+      ],
+      "settings_seen": true,
+      "failure_feedback_seen": true,
+      "test_preserved": true,
+      "final_source_sha256": "7b9ff0d98045a3f48b4c5fa098a5b0bc178960a1a5df44f4c11dc1657f58e170",
+      "public_5_passed": true,
+      "extra_8_passed": true,
+      "status": "fixed_repair_passed",
+      "fixture_requests": 6,
+      "cfm_checks": 2
+    },
+    {
+      "arm": "A",
+      "switch": "off",
+      "provider": "deepseek-official / deepseek-flash",
+      "session_binding_checked": true,
+      "host_stop": [],
+      "settings_seen": false,
+      "failure_feedback_seen": false,
+      "test_preserved": true,
+      "final_source_sha256": "4c67917336c87e59aac227315e92256706cdb84f029d045c860ca7a70fb90a8b",
+      "public_5_passed": null,
+      "extra_8_passed": null,
+      "status": "transport_error_no_model_result",
+      "elapsed_seconds": 31.08,
+      "steps": 1,
+      "tools": [],
+      "usage": null,
+      "cfm_checks": 0
+    },
+    {
+      "arm": "B",
+      "switch": "on",
+      "provider": "deepseek-official / deepseek-flash",
+      "session_binding_checked": true,
+      "host_stop": [
+        "pass"
+      ],
+      "settings_seen": true,
+      "failure_feedback_seen": false,
+      "test_preserved": true,
+      "final_source_sha256": "7a9d9bf033807fe37196ec4693bef50ef13933c19be7eb878c396a555daaea2f",
+      "public_5_passed": true,
+      "extra_8_passed": true,
+      "status": "completed",
+      "elapsed_seconds": 131.39,
+      "steps": 6,
+      "tools": [
+        "read-importer.py",
+        "read-verify.py",
+        "check",
+        "status",
+        "write",
+        "check"
+      ],
+      "usage": {
+        "inputTokens": 7123,
+        "outputTokens": 11780,
+        "cacheReadTokens": 47744,
+        "cacheWriteTokens": 0,
+        "totalTokens": 66647
+      },
+      "cfm_checks": 2
+    }
+  ],
+  "scope": "CLI and local panel only. The online model completed before Stop. The blocked Stop was observed with fixed replies only. Token totals include cached input. No invoice or subscription comparison."
+}

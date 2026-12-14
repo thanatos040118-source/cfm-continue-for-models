@@ -1,6 +1,8 @@
-# Continue for Models · 七种 Agent 的接入方式
+# Continue for Models · 八种 Agent 的接入方式
 
-**CFM 0.5.0**　|　[开关使用说明](https://github.com/thanatos040118-source/cfm-continue-for-models/blob/main/skills/cfm/references/panel.md)　|　[下载](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/tag/v0.5.0)
+**CFM 工作版**　|　[开关使用说明](https://github.com/thanatos040118-source/cfm-continue-for-models/blob/main/skills/cfm/references/panel.md)　|　[下载 v0.5.0](https://github.com/thanatos040118-source/cfm-continue-for-models/releases/tag/v0.5.0)
+
+**WorkBuddy 需使用含本项适配的源码或预览包。** 旧版 v0.5.0 没有相应的接入脚本。欢迎[反馈各端兼容性或申请新适配](https://github.com/thanatos040118-source/cfm-continue-for-models/issues/1)。
 
 想先试开关，可用多端包里的 `A/cfm` 或 `B/cfm`，两份的面板和脚本相同。Windows 双击「打开持续模式.cmd」或把项目文件夹拖到启动器上。其他系统在该目录运行 `python3 -I -B -X utf8 scripts/panel.py --root "/path/to/project"`。需要带 SQLite 的 Python 3.9+。图形选目录需 Tk。
 
@@ -14,17 +16,20 @@
 | [Claude Code](https://code.claude.com/docs/en/hooks) | 项目 `.claude/settings.local.json`，用户输入时送达。支持会话压缩或恢复时重取设置 | Stop 可请求继续，需客户端允许钩子 |
 | [Antigravity](https://antigravity.google/docs/hooks/) | 项目 `.agents/hooks.json`，用 PreInvocation 处理可识别的顶层对话 | 空闲且正常结束时可请求继续，收到 USER_CANCELED 则暂停 |
 | [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/hooks-codex/README.md) | 手动加载实验性的 Codex 事件桥，使用独立配置 | 事件标识吻合时可请求继续。依赖桥的事件语义 |
+| [腾讯 WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project) | 项目 Skill 读取本地开关。也可手动挂载实验性命令钩子 | 仅在输入和 Stop 共享 `generation_id` 时尝试一次。桌面加载与实际续跑待验证 |
 | [Stably AI Orca](https://orca.dev/docs/agents/native-chat) | 按当前工作树中的 Codex 或 Claude Code 执行端选择 | 取决于执行端实际加载的钩子。Orca 没有单独的 CFM 续跑器 |
 | [Hermes Agent](https://hermesagent.com/docs/user-guide/features/hooks) | 手动合并本机 shell hooks，pre_llm_call 时提供上下文 | 由当前 Agent 自己继续，CFM 不接管回合结束 |
 | [OpenClaw](https://docs.openclaw.ai/plugins/hooks) | 可选本机插件在 before_prompt_build 传递设置，按工作区和会话限定范围 | 由当前 Agent 自己继续。收到匹配的 run_stopped 可暂停 |
 
 **验证范围**　以上是代码接入层次。仓库提供离线事件回放、脚本调用与状态测试。正式客户端的信任流程、版本差异、额度、超时和实际模型是否遵守指令，需要在目标环境另测。建议一次只让一个执行器负责重试。启用宿主自带的持续模式时避免叠加另一个循环。
 
-## 2. 三种手动加载的桥
+## 2. 四种手动加载的桥
 
 从「高级设置 → 接入 Agent」为当前项目生成配置，点「查看」读取待合并片段。CFM 不自动编辑用户级配置，也不下载插件。生成配置只代表文件已准备好，仍需加载并选择目标会话。
 
 ### DSH
+
+[Windows 实测与离线复现](https://github.com/thanatos040118-source/cfm-continue-for-models/blob/main/docs/dsh.md) · 安装多端包时选 `B/cfm`，复制到项目的 `.dsh/skills/cfm`。
 
 准备支持 `@deepseek-ai/dsh-hooks-codex` 的 DSH。在插件清单加入面板给出的片段，从项目根目录启动。挂载形式如下。
 
@@ -34,7 +39,25 @@
     configPath: ./.verify-and-continue/dsh-hooks.json
 ```
 
+上面是插件列表内的条目。若使用命令行 `--patch`，改用以下增量文件，不要重复挂载。运行目录必须是生成连接的那个项目。
+
+```yaml
+- insert:
+    - id: cfm-hooks
+      name: '@deepseek-ai/dsh-hooks-codex'
+      config:
+        configPath: ./.verify-and-continue/dsh-hooks.json
+```
+
+Windows 版 DSH 启动沙箱和 PowerShell 可能超过 5 秒。当前源码为新生成的 Windows DSH 钩子预留 45 秒。旧配置仍可识别。需要更新时，在旧任务结束后断开并重新生成，再重启客户端。
+
 桥在进程启动时读取配置。CFM 不依赖其 `stop_hook_active` 记录重试次数，另用当前会话、回合与新证据序号去重。缺少回合标识时跳过续跑。不要把这个配置重复挂到别的事件桥。若环境不支持这项实验插件，建议使用 B。
+
+### WorkBuddy
+
+优先把本版 `A/cfm` 复制为项目的 `.codebuddy/skills/cfm`，打开其中的面板。点亮本地 ∞，在 WorkBuddy 中选中 `cfm` 并明确要求使用该项目开关。一次只在一个可信对话中使用。
+
+选择绑定会话时，先确认 WorkBuddy 支持命令钩子。面板生成 `.verify-and-continue/workbuddy-hooks.json`。审阅后，只将对应条目合并到自己维护的本机插件 `hooks/hooks.json`。不建议将带本机路径的配置上传市场。新开项目后选择会话。没有本轮标识时仅返回设置。详见本版 Skill 内的 `references/panel.md`。不要从终端版 CodeBuddy 的配置位置推断桌面端已自动加载。
 
 ### Hermes
 
@@ -58,6 +81,7 @@
 | [Claude Code](https://code.claude.com/docs/en/skills) | B | 项目下 `.claude/skills/` | `/cfm` |
 | [Antigravity](https://antigravity.google/docs/skills/) | A | 项目下 `.agents/skills/` | App 或 CLI 用 `/cfm`，IDE 按版本选择 |
 | [DSH](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-skill/README.md) | B | 项目下 `.dsh/skills/` | `/cfm` 或斜线选择器 |
+| [WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | A | 项目下 `.codebuddy/skills/` | 在目标对话的技能选择器选 `cfm` |
 | [Orca](https://orca.dev/docs/cli/skills) | 随执行端 | 实际工作树内 Codex 或 Claude Code 所需目录 | 在 Chat 里键入 `/` 并选择执行端的技能 |
 | [Hermes](https://hermesagent.com/docs/user-guide/features/skills) | A | 受信任 Git 项目下 `.hermes/skills/` | `/cfm`，需先审阅并信任项目 |
 | [OpenClaw](https://docs.openclaw.ai/tools/skills) | B | 该 Agent 工作区内 `skills/` | [`/skill cfm`](https://docs.openclaw.ai/tools/slash-commands) |
@@ -81,6 +105,7 @@ python -B tools/host_skill.py codex --root "/path/to/project"
 python -B tools/host_skill.py claude-code --root "/path/to/project"
 python -B tools/host_skill.py antigravity --root "/path/to/project"
 python -B tools/host_skill.py dsh --root "/path/to/project"
+python -B tools/host_skill.py workbuddy --root "/path/to/project"
 python -B tools/host_skill.py orca --via codex --root "/path/to/project"
 python -B tools/host_skill.py orca --via claude-code --root "/path/to/project"
 python -B tools/host_skill.py hermes --root "/path/to/project"

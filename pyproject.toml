@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cfm-continue-for-models"
-version = "0.5.0"
+version = "0.6.0.dev1"
 description = "Continue for Models (CFM) gives agents an opt-in persistence switch, evidence checks and resumable waits."
 readme = "README.md"
 license = { file = "LICENSE" }

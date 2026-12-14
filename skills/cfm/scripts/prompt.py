@@ -16,6 +16,9 @@ from panel_state import (PanelError, claim, db_path, identity, safe, register,
 import bridges
 from check import path_key
 
+# DSH includes Windows sandbox and PowerShell startup in hook dispatch.
+DSH_HOOK_TIMEOUT = 45 if os.name == "nt" else 5
+
 HOSTS = {**bridges.EXTRAS, "codex": ".codex/hooks.json", "claude": ".claude/settings.local.json",
          "antigravity": ".agents/hooks.json"}
 
@@ -37,7 +40,17 @@ def spec(root, host):
         return bridges.hermes(program,argv)
     if host=="openclaw":
         return bridges.openclaw(root,program,fingerprint(root))
-    if host == "claude":
+    if host == "workbuddy":
+        # Windows command hooks use Git Bash. Keep both paths literal, even with spaces.
+        if os.name == "nt":
+            if any(not re.fullmatch(r"[\w .:\\/()\-]+", item) for item in (program, script)):
+                raise PanelError("请将 Python 和面板放在不含特殊符号的目录中")
+            program, script = program.replace("\\", "/"), script.replace("\\", "/")
+            command = f'"{program}" -I -B -X utf8 "{script}" workbuddy {fingerprint(root)}'
+        else:
+            command = shlex.join([program]+argv)
+        handler = dict(type="command", command=command, timeout=10)
+    elif host == "claude":
         handler = dict(type="command", command=program, args=argv, timeout=5)
     elif host in ("codex", "antigravity", "dsh"):
         if os.name == "nt":
@@ -51,7 +64,8 @@ def spec(root, host):
             command = program+' -I -B -X utf8 "'+script+'" '+host+' '+fingerprint(root)
         else:
             command = " ".join(shlex.quote(part) for part in [program]+argv)
-        handler = dict(type="command", command=command, timeout=5)
+        handler = dict(type="command", command=command,
+                       timeout=DSH_HOOK_TIMEOUT if host == "dsh" else 5)
     else:
         raise PanelError("不支持的连接类型")
     if host == "antigravity":
@@ -70,10 +84,14 @@ def location(root, host):
     return safe(dest)
 
 
-def content(root, host):
+def content(root, host, *, legacy_dsh=False):
     if host=="hermes":
         return bridges.hermes_yaml(spec(root,host))
-    return (json.dumps(spec(root,host), ensure_ascii=True, indent=2)+"\n").encode("utf8")
+    config = spec(root,host)
+    if legacy_dsh and host == "dsh":
+        for group in config["hooks"].values():
+            group[0]["hooks"][0]["timeout"] = 5
+    return (json.dumps(config, ensure_ascii=True, indent=2)+"\n").encode("utf8")
 
 
 def receipt(root, host):
@@ -94,7 +112,12 @@ def connection(root, host):
                 pointer.read_bytes()!=hashlib.sha256(data).hexdigest().encode("ascii")):
             return "occupied"
         try:
-            return "configured" if data == content(root,host) else "outdated"
+            if data == content(root,host):
+                return "configured"
+            # Existing receipt-matched 0.5.0 files remain usable until reconnected.
+            if host == "dsh" and DSH_HOOK_TIMEOUT != 5 and data == content(root,host,legacy_dsh=True):
+                return "configured"
+            return "outdated"
         except PanelError:
             return "outdated"
     except (OSError, ValueError, PanelError):
@@ -191,6 +214,8 @@ def continuation(host,signal):
     text = ("[Continue for Models (CFM)] "+detail+" Re-read checker status first. "
             "Continue only if enabled, authorized, within limits and a useful step remains. "
             "Respect any stop or change of scope. If blocked or repeating, hold and report.")
+    if host=="workbuddy":
+        return {"continue":False, "reason":text}
     return {"decision":"continue" if host=="antigravity" else "block","reason":text}
 
 
@@ -199,6 +224,8 @@ def hook(event,host,expected):
         return {}
     if host=="hermes":
         event = bridges.hermes_event(event)
+    elif host=="workbuddy":
+        event = bridges.workbuddy_event(event)
     if host in ("hermes","openclaw") and event.get("hook_event_name")=="Stop":
         return {}
     ag = host=="antigravity"
@@ -218,7 +245,9 @@ def hook(event,host,expected):
         if event.get("agent_id") or event.get("agent_type") or event.get("subagent_id"):
             return {}
         session = event.get("session_id")
-        if host in ("codex","dsh","openclaw"):
+        if host=="workbuddy":
+            turn = event.get("generation_id", "")
+        elif host in ("codex","dsh","openclaw"):
             turn = event.get("turn_id") or ""
             if host in ("dsh","openclaw") and kind!="SessionStart" and not turn:
                 return {}
@@ -253,11 +282,13 @@ def hook(event,host,expected):
             return {}
         data = claim(root,uid,host,session,"stop",turn,active)
         return continuation(host,data["follow"]) if data else {}
-    register(root,host,session)
+    request = turn if host=="workbuddy" and kind=="UserPromptSubmit" else ""
+    if not register(root,host,session,request):
+        return {}
     if not uid:
         return {}
     if kind=="SessionStart":
-        if host not in ("codex","claude") or event.get("source") not in ("compact","resume"):
+        if host not in ("codex","claude","workbuddy") or event.get("source") not in ("compact","resume"):
             return {}
         data = claim(root,uid,host,session,"restore")
         if not data:
@@ -282,7 +313,10 @@ def hook(event,host,expected):
     data = claim(root,uid,host,session,"pause" if pause else action,turn)
     if not data:
         return {}
-    if data["mode"]=="off":
+    if host=="workbuddy" and pause and not turn and data["mode"]=="on":
+        text = ("Stop now as requested. Do not start any CFM follow-ups. The client supplied no "
+                "request ID, so the local switch is still on. Ask the user to turn it off in the panel.")
+    elif data["mode"]=="off":
         text = ("Continue for Models (CFM) is off for this task. End this extension's automatic retries only. "
                 "Do not restart it without a new explicit user action.")
     else:

@@ -14,7 +14,7 @@ import check
 import vac_runtime
 
 DIR = ".verify-and-continue"
-HOST_IDS = ("codex", "claude", "antigravity", "dsh", "hermes", "openclaw")
+HOST_IDS = ("codex", "claude", "antigravity", "dsh", "workbuddy", "hermes", "openclaw")
 END = check.FINAL | {"stale"}
 ID = re.compile(r"[0-9a-f]{24}")
 
@@ -117,13 +117,21 @@ def registry(root):
     return closing(conn)
 
 
-def register(root,host,session):
+def register(root,host,session,workbuddy_generation=""):
     """Only explicit hook configuration enables discovery. No text or raw session id."""
     if host not in HOST_IDS or not isinstance(session,str) or not session:
         raise PanelError("缺少会话标识")
     owner = check.sha((host+"\n"+session).encode())
     prepare(root)
     with registry(root) as db, db:
+        if host=="workbuddy" and workbuddy_generation:
+            # A replay after a new task starts must not wake it or replace its request.
+            # Use the project registry, scoped to this client and session. Store no raw IDs.
+            digest = check.sha((owner+"\n"+workbuddy_generation).encode())
+            db.execute("CREATE TABLE IF NOT EXISTS workbuddy_requests(digest TEXT PRIMARY KEY)")
+            if not db.execute("INSERT OR IGNORE INTO workbuddy_requests VALUES(?)",
+                              (digest,)).rowcount:
+                return None
         db.execute("CREATE TABLE IF NOT EXISTS peers(owner TEXT PRIMARY KEY, host TEXT, seen INTEGER)")
         now = int(time.time())
         db.execute("INSERT OR REPLACE INTO peers VALUES(?,?,?)",(owner,host,now))
@@ -169,10 +177,19 @@ def info(root):
     with open_task(root, uid) as db:
         s = validate(check.last(db), root, uid)
         host, owner, received = context(db)
+        workbuddy = ""
+        if host=="workbuddy" and received:
+            # Show what CFM actually knows without exposing a session or request key.
+            entry = db.execute("SELECT turn,floor,handled FROM delivery WHERE slot=1").fetchone()
+            if entry:
+                workbuddy = ("context_only" if not entry[0] else
+                             "requested" if entry[2]>entry[1] else "identified")
     # Show the last recorded result. Do not read arbitrary artifact paths just to paint a switch.
     status = check.view(s, recheck=False)
     data = check.summary(status, s)
     data.update(uid=uid, seq=s["seq"], host=host,owner=owner,received=received, terminal=status in END)
+    if workbuddy and data["mode"]=="on" and not data["terminal"]:
+        data["workbuddy_delivery"] = workbuddy
     return data
 
 
@@ -351,6 +368,11 @@ def claim(root,uid,host,session,kind="input",turn="",active=False):
         if kind in ("stop","interrupt"):
             if not entry or (host in ("codex","dsh","openclaw") and entry[0] and entry[0]!=turn_hash):
                 return None
+            # WorkBuddy's optional generation_id is the only request key we trust.
+            # Allow at most one Stop reply per delivered request, even on duplicates.
+            if host=="workbuddy" and (not turn_hash or entry[0]!=turn_hash or active
+                                       or entry[2]>entry[1]):
+                return None
             if kind=="interrupt":
                 if result["mode"]=="on":
                     s.update(enabled=False,control_seq=s["seq"]+1,follow=None,hold="interrupt",
@@ -379,10 +401,14 @@ def claim(root,uid,host,session,kind="input",turn="",active=False):
                 result = check.summary(check.view(s,recheck=False),s)
             result["follow"] = signal
             return result
+        context_only = host=="workbuddy" and not turn_hash
         if kind=="pause" and result["mode"]=="on":
+            db.execute("UPDATE panel_owner SET received=0 WHERE slot=1")
+            if context_only:
+                # Disarm the prior Stop, but a replayable message cannot change the switch.
+                return result
             s.update(enabled=False,control_seq=s["seq"]+1,follow=None,hold="user",
                      wait_epoch=s.get("wait_epoch",0)+1)
-            db.execute("UPDATE panel_owner SET received=0 WHERE slot=1")
             check.save(db,s)
             return check.summary("off",s)
         if result["mode"]=="off":
@@ -391,10 +417,10 @@ def claim(root,uid,host,session,kind="input",turn="",active=False):
             db.execute("UPDATE panel_owner SET received=0 WHERE slot=1")
             return result
         changed = False
-        if s["status"]=="resting" and host!="antigravity":
+        if s["status"]=="resting" and host!="antigravity" and not context_only:
             changed = vac_runtime.release(s,s["pending"]["ticket"],"input",time.time())
         # Do not race a live checker. A PreInvocation can repeat for every tool.
-        if s["status"] not in ("running","resting"):
+        if s["status"] not in ("running","resting") and not context_only:
             changed = check.refresh(s) or changed
         if host=="antigravity" and received and not changed:
             if entry and kind=="new_request":

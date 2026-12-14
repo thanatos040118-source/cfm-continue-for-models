@@ -7,8 +7,43 @@ import subprocess
 
 SCRIPTS = Path(__file__).absolute().parent
 EXTRAS = {"dsh":".verify-and-continue/dsh-hooks.json",
+          "workbuddy":".verify-and-continue/workbuddy-hooks.json",
           "hermes":".verify-and-continue/hermes-hooks.yaml",
           "openclaw":".verify-and-continue/openclaw-entry.json"}
+
+
+def workbuddy_event(event):
+    """Conservative subset of the desktop command-hook protocol. No transcript lookup."""
+    kind = event.get("hook_event_name")
+    if kind not in ("SessionStart", "UserPromptSubmit", "Stop"):
+        return {}
+    client = event.get("client", "WorkBuddy")
+    if not isinstance(client, str) or client.casefold() != "workbuddy":
+        return {}
+    if any(event.get(k) for k in ("is_subagent", "parent_session_id", "parent_agent_id",
+                                  "subagent_type", "is_interrupt", "interrupted", "cancelled",
+                                  "canceled", "error", "is_remote")):
+        return {}
+    session = event.get("session_id")
+    generation = event.get("generation_id", "")
+    if (not isinstance(session, str) or not session.strip() or len(session) > 1024 or
+            not isinstance(generation, str) or len(generation) > 1024 or
+            ("generation_id" in event and not generation.strip())):
+        return {}
+    if kind == "UserPromptSubmit":
+        if not isinstance(event.get("prompt"), str) or not event["prompt"].strip():
+            return {}
+    if kind == "Stop":
+        # A session alone cannot correlate a late Stop with the current request.
+        if (not generation or event.get("stop_hook_active") is not False or
+                event.get("stop_reason") not in (None, "", "end_turn") or
+                event.get("permission_mode") == "plan"):
+            return {}
+        if "cwd" not in event:
+            # The documented Stop example omits cwd. The caller still checks the
+            # project fingerprint, local receipt, selected session and generation.
+            return dict(event, cwd=os.getcwd())
+    return event
 
 
 def hermes(program,argv):

@@ -1,4 +1,6 @@
 """Exercise optional bridges with synthetic host callbacks only."""
+import os
+from unittest import mock
 import hashlib
 import json
 from pathlib import Path
@@ -27,6 +29,41 @@ class Bridges(Workspace):
         self.assertFalse((self.root/".codex").exists())
         self.assertFalse((self.root/".hermes").exists())
         self.assertFalse((self.root/".openclaw").exists())
+
+    def test_dsh_windows_budget_only_affects_dsh(self):
+        self.assertEqual(prompt.DSH_HOOK_TIMEOUT,45 if os.name == "nt" else 5)
+        with mock.patch.object(prompt,"DSH_HOOK_TIMEOUT",45):
+            self.click("connect",host="dsh",confirmed=True)
+            data=json.loads(prompt.location(self.root,"dsh").read_bytes())
+            for name in ("SessionStart","UserPromptSubmit","Stop"):
+                self.assertEqual(data["hooks"][name][0]["hooks"][0]["timeout"],45)
+            self.assertEqual(prompt.spec(self.root,"codex")["hooks"]["Stop"][0]["hooks"][0]["timeout"],5)
+            self.assertEqual(prompt.spec(self.root,"claude")["hooks"]["Stop"][0]["hooks"][0]["timeout"],5)
+            self.assertEqual(prompt.connection(self.root,"dsh"),"configured")
+
+    def test_dsh_existing_receipt_must_still_match_exact_command_and_timeout(self):
+        with mock.patch.object(prompt,"DSH_HOOK_TIMEOUT",5):
+            self.click("connect",host="dsh",confirmed=True)
+        path=prompt.location(self.root,"dsh")
+        original=path.read_bytes()
+        with mock.patch.object(prompt,"DSH_HOOK_TIMEOUT",45):
+            self.assertEqual(prompt.connection(self.root,"dsh"),"configured")
+            self.event("dsh","SessionStart")
+            self.assertEqual(len(self.snap()["peers"]),1)
+            self.assertEqual(path.read_bytes(),original)
+            changed=original.replace(b'"timeout": 5',b'"timeout": 99')
+            self.assertNotEqual(original,changed)
+            path.write_bytes(changed)
+            self.assertEqual(prompt.connection(self.root,"dsh"),"occupied")
+            prompt.receipt(self.root,"dsh").write_bytes(hashlib.sha256(changed).hexdigest().encode())
+            self.assertEqual(prompt.connection(self.root,"dsh"),"outdated")
+            changed=original.replace(b'prompt.py',b'foreign.py')
+            path.write_bytes(changed)
+            prompt.receipt(self.root,"dsh").write_bytes(hashlib.sha256(changed).hexdigest().encode())
+            self.assertEqual(prompt.connection(self.root,"dsh"),"outdated")
+            self.click("disconnect",host="dsh",confirmed=True)
+            self.click("connect",host="dsh",confirmed=True)
+            self.assertIn(b'"timeout": 45',path.read_bytes())
 
     def test_dsh_session_and_turn_must_match(self):
         self.bind("dsh")
